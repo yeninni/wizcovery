@@ -12,31 +12,145 @@ const PixelStore=(()=>{
     const block=(x,y,w,d,h,top,left='#b69a7b',right='#9a7b62')=>{poly([[x,y+d,0],[x+w,y+d,0],[x+w,y+d,h],[x,y+d,h]],left);poly([[x+w,y,0],[x+w,y+d,0],[x+w,y+d,h],[x+w,y,h]],right);poly([[x,y,h],[x+w,y,h],[x+w,y+d,h],[x,y+d,h]],top)};
     // Chunky floor edge, individual wood tiles, and two cutaway walls.
     poly([[0,100,0],[100,100,0],[100,100,-7],[0,100,-7]],'#a48b71');poly([[100,0,0],[100,100,0],[100,100,-7],[100,0,-7]],'#806a58');
-    const woods=['#edddbc','#e5d0aa','#e8d5b2','#f1e2c5'];for(let y=0;y<100;y+=10)for(let x=0;x<100;x+=10){poly([[x,y,0],[x+10,y,0],[x+10,y+10,0],[x,y+10,0]],woods[((x/10)*3+y/10)%4]);line([x,y,0],[x+10,y,0],'#d2b990');if((x+y)%30===0)line([x+2,y+4,0],[x+7,y+4,0],'#ddc49f');}
-    poly([[0,0,0],[0,100,0],[0,100,65],[0,0,65]],'#e4ded8');poly([[0,0,0],[100,0,0],[100,0,65],[0,0,65]],'#383942');
-    poly([[0,0,60],[100,0,60],[100,0,65],[0,0,65]],'#c9384b');poly([[0,0,60],[0,100,60],[0,100,65],[0,0,65]],'#f6f0e7');
-    for(let i=2;i<100;i+=9){line([0,i,4],[0,i,58],'#d5cec6');line([i,0,4],[i,0,58],'#44434c');}
-    // A pixel-letter sign on the wall, painted at native sprite resolution.
-    const letters={W:['10101','10101','10101','11111','01010'],I:['111','010','010','010','111'],Z:['11111','00010','00100','01000','11111'],C:['0111','1000','1000','1000','0111'],O:['0110','1001','1001','1001','0110'],V:['10001','10001','01010','01010','00100'],E:['1111','1000','1110','1000','1111'],R:['1110','1001','1110','1010','1001'],Y:['10001','01010','00100','00100','00100']};
-    let sx=267,sy=55;for(const char of 'WIZCOVERY'){const glyph=letters[char];ctx.fillStyle='#f7efdb';glyph.forEach((row,y)=>[...row].forEach((v,x)=>{if(v==='1')ctx.fillRect(sx+x,sy+y,1,1)}));const advance=glyph[0].length+1;sx+=advance;sy+=Math.round(advance*.486);}
+    const tiles=['#f8dfbb','#f3d6ae','#f5d9b4','#fbe5c8'];
+    for(let y=0;y<100;y+=10)for(let x=0;x<100;x+=10){
+      poly([[x,y,0],[x+10,y,0],[x+10,y+10,0],[x,y+10,0]],tiles[((x/10)*3+y/10)%4]);
+      line([x,y,0],[x+10,y,0],'#dec09c');
+      line([x,y,0],[x,y+10,0],'#e7cba9');
+    }
+    poly([[0,0,0],[0,100,0],[0,100,65],[0,0,65]],'#eddfd5');
+    poly([[0,0,0],[100,0,0],[100,0,65],[0,0,65]],'#303039');
+    poly([[0,0,60],[100,0,60],[100,0,65],[0,0,65]],'#e83842');
+    poly([[0,0,60],[0,100,60],[0,100,65],[0,0,65]],'#f8ecdf');
+    for(let i=3;i<100;i+=6){
+      line([0,i,4],[0,i,59],'#dfcec2');
+      line([i,0,4],[i,0,59],'#3c3c47');
+    }
+    ctx.save();
+    ctx.translate(...xy(47,0,48));
+    ctx.transform(1,.486,0,1,0,0);
+    ctx.textAlign='center';
+    ctx.fillStyle='#fffaf4';
+    ctx.font='bold 13px sans-serif';
+    ctx.fillText('kt wiz',0,0);
+    ctx.fillStyle='#f3474c';
+    ctx.fillRect(12,-15,3,3);
+    ctx.restore();
+
     const fixtureOrder=Object.keys(geometry).sort((a,b)=>{const u=geometry[a],v=geometry[b];return u[0]+u[1]+u[2]+u[3]-v[0]-v[1]-v[2]-v[3]});
-    const shirt=(px,py,color)=>{ctx.fillStyle='#2d3038';ctx.fillRect(px-1,py-1,9,9);ctx.fillStyle=color;ctx.fillRect(px,py,7,3);ctx.fillRect(px+1,py+2,5,6);ctx.fillStyle='#d34655';ctx.fillRect(px,py+1,1,2);ctx.fillRect(px+6,py+1,1,2);ctx.fillRect(px+2,py+4,3,1)};
+    const rect=(x,y,width,height,color)=>{
+      ctx.fillStyle=color;
+      ctx.fillRect(x,y,width,height);
+    };
+    const shirt=(x,y,color)=>{
+      rect(x-5,y-9,11,5,'#292631');
+      rect(x-4,y-10,9,12,'#292631');
+      rect(x-4,y-8,9,3,color);
+      rect(x-3,y-9,7,10,color);
+      rect(x-1,y-9,3,2,'#bf3944');
+      rect(x-2,y-5,5,1,color==='#faf4e6'?'#302a30':'#fff2e7');
+      rect(x-2,y-3,1,3,'#302a3038');
+      rect(x+2,y-3,1,3,'#302a3038');
+    };
+    const cap=(x,y,color)=>{
+      rect(x-5,y-5,9,5,'#302a31');
+      rect(x-3,y-7,6,2,'#302a31');
+      rect(x-4,y-5,7,4,color);
+      rect(x-2,y-6,4,2,color);
+      rect(x-6,y-1,8,2,'#302a31');
+      rect(x-1,y-4,2,2,color==='#fff4da'?'#302a31':'#fff4da');
+    };
+    const mascot=(x,y,color,detail)=>{
+      rect(x-5,y-7,11,8,'#302a31');
+      rect(x-3,y-9,7,2,'#302a31');
+      rect(x-4,y-6,9,6,color);
+      rect(x-2,y-8,5,2,color);
+      rect(x-2,y-5,1,2,'#302a31');
+      rect(x+2,y-5,1,2,'#302a31');
+      rect(x-1,y-2,3,1,detail);
+    };
     for(const id of fixtureOrder){const [x,y,w,d,h]=geometry[id],outside=id==='marking-service',goods=id.startsWith('goods'),checkout=['checkout','selfcheckout'].includes(id);
       block(x,y,w,d,h,outside?'#7eafbc':checkout?'#54515b':'#f0dec0',outside?'#4a829c':checkout?'#36313c':'#cfb48d',outside?'#356782':checkout?'#292630':'#a78b6d');
-      if(id==='uniform'||id==='lastseason'||id==='uniform-round'){
-        line([x+1,y+d/2,h+12],[x+w-1,y+d/2,h+12],'#4a4346',2);line([x+1,y+d/2,0],[x+1,y+d/2,h+12],'#5f5250');line([x+w-1,y+d/2,0],[x+w-1,y+d/2,h+12],'#5f5250');
-        for(let j=0;j<(w>10?6:2);j++){const p=xy(x+2+j*(w>10?6:2),y+d/2,h+9);shirt(p[0]-3,p[1],j%3===0?'#e15a67':j%2?'#faf4e6':'#414552');}
-      }else if(goods){for(let j=0;j<5;j++){const p=xy(x+w/2,y+3+j*6,h+4);ctx.fillStyle='#252b37';ctx.fillRect(p[0]-2,p[1]-3,4,6);ctx.fillStyle=['#dc4b60','#75b6aa','#eed882'][j%3];ctx.fillRect(p[0]-2,p[1]-3,4,2);ctx.fillStyle='#fff3e4';ctx.fillRect(p[0]-1,p[1],2,1)}}
-      else if(checkout){for(let j=0;j<(id==='selfcheckout'?3:1);j++){const p=xy(x+4+j*11,y+d/2,h+7);ctx.fillStyle='#262834';ctx.fillRect(p[0]-4,p[1]-5,9,7);ctx.fillRect(p[0]-1,p[1]+2,3,3);ctx.fillStyle='#9ed3c4';ctx.fillRect(p[0]-3,p[1]-4,7,4);ctx.fillStyle='#d44859';ctx.fillRect(p[0]-5,p[1]+6,13,2)}}
-      else if(id==='collab'){for(let j=0;j<8;j++){const p=xy(x+4+(j%4)*6,y+7+Math.floor(j/4)*13,h+2);if(j<4)shirt(p[0]-3,p[1]-4,j%2?'#e47079':'#faf4e6');else{ctx.fillStyle=j%2?'#bd4558':'#f6ecd8';ctx.fillRect(p[0]-3,p[1]-3,6,5);ctx.fillStyle='#6b5b60';ctx.fillRect(p[0]-1,p[1]-2,2,2)}}}
-      else if(outside){const p=xy(x+6,y+d/2,h+7);ctx.fillStyle='#353641';ctx.fillRect(p[0]-6,p[1]-5,12,10);ctx.fillStyle='#e8d4ac';ctx.fillRect(p[0]-5,p[1]-4,10,4);ctx.fillStyle='#d45165';ctx.fillRect(p[0]-3,p[1]+3,6,1);const q=xy(x+19,y+d/2,h+2);shirt(q[0]-3,q[1]-2,'#f7eddf')}
-      else{for(let j=0;j<6;j++){const p=xy(x+3+j*6,y+d/2,h+1);ctx.fillStyle=j%2?'#d65065':'#f8edcd';ctx.fillRect(p[0]-3,p[1]-2,6,4);ctx.fillStyle='#ac947e';ctx.fillRect(p[0]-2,p[1]-1,4,1)}}
+      if(id==='uniform'||id==='lastseason'){
+        const rail=id==='uniform'?'#da3e48':'#514a4a';
+        line([x+1,y+d/2,0],[x+1,y+d/2,h+20],rail,2);
+        line([x+w-1,y+d/2,0],[x+w-1,y+d/2,h+20],rail,2);
+        line([x+1,y+d/2,h+20],[x+w-1,y+d/2,h+20],rail,2);
+        ['#faf4e6','#414552','#db424a','#faf4e6','#414552'].forEach((color,j)=>{
+          shirt(...xy(x+w*(j+.5)/5,y+d/2,h+2),color);
+        });
+      }else if(id==='uniform-round'){
+        shirt(...xy(x+w/2,y+d/2,h+4),'#faf4e6');
+      }else if(goods){
+        for(let j=0;j<5;j++){
+          const [px,py]=xy(x+w/2,y+3+j*6,h+2);
+          if(id==='goods1'){
+            cap(px,py,['#414552','#fff4da','#db424a'][j%3]);
+          }else if(id==='goods2'){
+            mascot(px,py,j%2?'#fff4da':'#48404d','#e26573');
+          }else{
+            rect(px-4,py-6,8,8,'#302a31');
+            rect(px-3,py-5,6,6,['#db424a','#75a9bb','#eee0c5'][j%3]);
+            rect(px-1,py-4,3,4,'#fff4e7');
+          }
+        }
+      }else if(checkout){
+        const count=id==='selfcheckout'?3:1;
+        for(let j=0;j<count;j++){
+          const [px,py]=xy(x+w*(j+.5)/count,y+d/2,h+2);
+          rect(px-6,py-12,12,9,'#272932');
+          rect(px-5,py-11,10,6,'#9adbd0');
+          rect(px-1,py-3,2,4,'#272932');
+          rect(px-7,py+1,14,3,'#ed4954');
+        }
+      }else if(id==='collab'){
+        ['#abd66c','#f093aa','#a1cce9','#f2cb77'].forEach((color,j)=>{
+          const [px,py]=xy(x+w*((j%2)+.5)/2,y+d*(j<2?.28:.73),h+3);
+          mascot(px,py,color,'#cf535c');
+          if(j===0||j===3)cap(px,py-7,j===0?'#414552':'#fff4da');
+        });
+      }else if(outside){
+        const [px,py]=xy(x+6,y+d/2,h+7);
+        rect(px-6,py-5,12,10,'#353641');
+        rect(px-5,py-4,10,4,'#e8d4ac');
+        rect(px-3,py+3,6,1,'#d45165');
+        shirt(...xy(x+19,y+d/2,h+2),'#faf4e6');
+      }else{
+        [1,16,64,27].forEach((number,j)=>{
+          const [px,py]=xy(x+w*(j+.5)/4,y+d/2,h+1);
+          rect(px-7,py-9,14,11,'#322a30');
+          rect(px-6,py-8,12,9,'#fff5e3');
+          rect(px-6,py-8,12,1,'#de454b');
+          ctx.font='bold 7px sans-serif';
+          ctx.textAlign='center';
+          ctx.fillStyle='#a22435';
+          ctx.fillText(number,px,py-1);
+        });
+      }
     }
     const entrance=xy(50,95,0);ctx.fillStyle='#db5b68';ctx.fillRect(entrance[0]-13,entrance[1]-3,26,7);ctx.fillStyle='#f2b8b4';for(let x=entrance[0]-11;x<entrance[0]+12;x+=4)ctx.fillRect(x,entrance[1]-2,2,5);
     el('image',{href:canvas.toDataURL(),x:-30,y:30,width:850,height:500,class:'pixel-scene-image','aria-hidden':'true'});
     const path=el('polyline',{id:'path',points:'',class:'pixel-route','aria-hidden':'true'});
     // Transparent, keyboard-accessible hit areas retain all original zone actions.
-    for(const id of fixtureOrder){const [x,y,w,d,h]=geometry[id],g=el('g',{class:'fixture pixel-fixture','data-zone':id,role:'button',tabindex:0,'aria-label':zones[id].title,'aria-pressed':'false'});el('polygon',{points:[[x,y,h],[x+w,y,h],[x+w,y+d,h],[x,y+d,h]].map(p=>project(...p).join(',')).join(' '),class:'top-face'},g);const p=project(x+w/2,y+d/2,h+21),label=el('text',{x:p[0],y:p[1],'text-anchor':'middle',class:'pixel-zone-label'},g);label.textContent=id.startsWith('goods')?'굿즈 '+id.slice(-1):id==='uniform-round'?'유니폼':id==='marking-service'?'외부 마킹':zones[id].title;g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});}
+    for(const id of fixtureOrder){
+      const [x,y,w,d,h]=geometry[id];
+      const group=el('g',{class:'fixture pixel-fixture','data-zone':id,role:'button',tabindex:0,'aria-label':zones[id].title,'aria-pressed':'false'});
+      el('polygon',{points:[[x,y,h],[x+w,y,h],[x+w,y+d,h],[x,y+d,h]].map(p=>project(...p).join(',')).join(' '),class:'top-face'},group);
+      const [labelX,labelY]=project(x+w/2,y+d/2,h+(id==='uniform'||id==='lastseason'?37:26));
+      const badge=el('rect',{class:'pixel-zone-badge',rx:5},group);
+      const label=el('text',{x:labelX,y:labelY,'text-anchor':'middle',class:'pixel-zone-label'},group);
+      label.textContent=id.startsWith('goods')?'굿즈 '+id.slice(-1):id==='uniform-round'?'유니폼':id==='marking-service'?'외부 마킹':zones[id].title;
+      const badgeWidth=[...label.textContent].length*12+10;
+      for(const [name,value] of Object.entries({x:labelX-badgeWidth/2,y:labelY-12,width:badgeWidth,height:17})){
+        badge.setAttribute(name,value);
+      }
+      group.addEventListener('keydown',e=>{
+        if(e.key==='Enter'||e.key===' '){
+          e.preventDefault();
+          group.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+        }
+      });
+    }
     const outdoor=project(72,126,0);const outsideText=el('text',{x:outdoor[0],y:outdoor[1],class:'pixel-outside'});outsideText.textContent='OUTSIDE 외부 마킹';
     const marker=el('g',{id:'destination-pin','aria-hidden':'true',class:'pixel-destination'});el('path',{d:'M-6-18H6V-6H3V-3H0V0H-3V-6H-6Z',fill:'#e34b63',stroke:'#fff4e1','stroke-width':2},marker);el('rect',{x:-2,y:-14,width:4,height:4,fill:'#fff3da'},marker);
     let frames,artReady=false,artFailed=false,lastDirection='front',lastFrame=1;
