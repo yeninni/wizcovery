@@ -12,134 +12,142 @@ const PixelStore=(()=>{
     const block=(x,y,w,d,h,top,left='#b69a7b',right='#9a7b62')=>{poly([[x,y+d,0],[x+w,y+d,0],[x+w,y+d,h],[x,y+d,h]],left);poly([[x+w,y,0],[x+w,y+d,0],[x+w,y+d,h],[x+w,y,h]],right);poly([[x,y,h],[x+w,y,h],[x+w,y+d,h],[x,y+d,h]],top)};
     // Chunky floor edge, individual wood tiles, and two cutaway walls.
     poly([[0,100,0],[100,100,0],[100,100,-7],[0,100,-7]],'#a48b71');poly([[100,0,0],[100,100,0],[100,100,-7],[100,0,-7]],'#806a58');
-    const woods=['#edddbc','#e5d0aa','#e8d5b2','#f1e2c5'];for(let y=0;y<100;y+=10)for(let x=0;x<100;x+=10){poly([[x,y,0],[x+10,y,0],[x+10,y+10,0],[x,y+10,0]],woods[((x/10)*3+y/10)%4]);line([x,y,0],[x+10,y,0],'#d2b990');if((x+y)%30===0)line([x+2,y+4,0],[x+7,y+4,0],'#ddc49f');}
-    poly([[0,0,0],[0,100,0],[0,100,65],[0,0,65]],'#e4ded8');poly([[0,0,0],[100,0,0],[100,0,65],[0,0,65]],'#383942');
-    poly([[0,0,60],[100,0,60],[100,0,65],[0,0,65]],'#c9384b');poly([[0,0,60],[0,100,60],[0,100,65],[0,0,65]],'#f6f0e7');
-    for(let i=2;i<100;i+=9){line([0,i,4],[0,i,58],'#d5cec6');line([i,0,4],[i,0,58],'#44434c');}
-    // A pixel-letter sign on the wall, painted at native sprite resolution.
-    const letters={K:['1001','1010','1100','1010','1001'],T:['11111','00100','00100','00100','00100'],W:['10101','10101','10101','11111','01010'],I:['111','010','010','010','111'],Z:['11111','00010','00100','01000','11111']};
-    let sx=265,sy=61;for(const char of 'KT WIZ'){if(char===' '){sx+=4;sy+=2;continue;}const glyph=letters[char];ctx.fillStyle='#f7efdb';glyph.forEach((row,y)=>[...row].forEach((v,x)=>{if(v==='1')ctx.fillRect(sx+x,sy+y,1,1)}));const advance=glyph[0].length+1;sx+=advance;sy+=Math.round(advance*.486);}
+    const tiles=['#f8dfbb','#f3d6ae','#f5d9b4','#fbe5c8'];
+    for(let y=0;y<100;y+=10)for(let x=0;x<100;x+=10){
+      poly([[x,y,0],[x+10,y,0],[x+10,y+10,0],[x,y+10,0]],tiles[((x/10)*3+y/10)%4]);
+      line([x,y,0],[x+10,y,0],'#dec09c');
+      line([x,y,0],[x,y+10,0],'#e7cba9');
+    }
+    poly([[0,0,0],[0,100,0],[0,100,65],[0,0,65]],'#eddfd5');
+    poly([[0,0,0],[100,0,0],[100,0,65],[0,0,65]],'#303039');
+    poly([[0,0,60],[100,0,60],[100,0,65],[0,0,65]],'#e83842');
+    poly([[0,0,60],[0,100,60],[0,100,65],[0,0,65]],'#f8ecdf');
+    for(let i=3;i<100;i+=6){
+      line([0,i,4],[0,i,59],'#dfcec2');
+      line([i,0,4],[i,0,59],'#3c3c47');
+    }
+    ctx.save();
+    ctx.translate(...xy(47,0,48));
+    ctx.transform(1,.486,0,1,0,0);
+    ctx.textAlign='center';
+    ctx.fillStyle='#fffaf4';
+    ctx.font='bold 13px sans-serif';
+    ctx.fillText('kt wiz',0,0);
+    ctx.fillStyle='#f3474c';
+    ctx.fillRect(12,-15,3,3);
+    ctx.restore();
+
     const fixtureOrder=Object.keys(geometry).sort((a,b)=>{const u=geometry[a],v=geometry[b];return u[0]+u[1]+u[2]+u[3]-v[0]-v[1]-v[2]-v[3]});
-    const ink = '#292630';
-    const red = '#cc3347';
-    const paper = '#fff7e8';
-    function rect(x, y, width, height, color) {
-      ctx.fillStyle = color;
-      ctx.fillRect(x, y, width, height);
-    }
-    function sprite(px, py, rows, colors) {
-      rows.forEach((row, y) => {
-        for (let x = 0; x < row.length; x++) {
-          const color = colors[row[x]];
-          if (color) rect(px + x, py + y, 1, 1, color);
+    const rect=(x,y,width,height,color)=>{
+      ctx.fillStyle=color;
+      ctx.fillRect(x,y,width,height);
+    };
+    const shirt=(x,y,color)=>{
+      rect(x-5,y-9,11,5,'#292631');
+      rect(x-4,y-10,9,12,'#292631');
+      rect(x-4,y-8,9,3,color);
+      rect(x-3,y-9,7,10,color);
+      rect(x-1,y-9,3,2,'#bf3944');
+      rect(x-2,y-5,5,1,color==='#faf4e6'?'#302a30':'#fff2e7');
+      rect(x-2,y-3,1,3,'#302a3038');
+      rect(x+2,y-3,1,3,'#302a3038');
+    };
+    const cap=(x,y,color)=>{
+      rect(x-5,y-5,9,5,'#302a31');
+      rect(x-3,y-7,6,2,'#302a31');
+      rect(x-4,y-5,7,4,color);
+      rect(x-2,y-6,4,2,color);
+      rect(x-6,y-1,8,2,'#302a31');
+      rect(x-1,y-4,2,2,color==='#fff4da'?'#302a31':'#fff4da');
+    };
+    const mascot=(x,y,color,detail)=>{
+      rect(x-5,y-7,11,8,'#302a31');
+      rect(x-3,y-9,7,2,'#302a31');
+      rect(x-4,y-6,9,6,color);
+      rect(x-2,y-8,5,2,color);
+      rect(x-2,y-5,1,2,'#302a31');
+      rect(x+2,y-5,1,2,'#302a31');
+      rect(x-1,y-2,3,1,detail);
+    };
+    for(const id of fixtureOrder){const [x,y,w,d,h]=geometry[id],outside=id==='marking-service',goods=id.startsWith('goods'),checkout=['checkout','selfcheckout'].includes(id);
+      block(x,y,w,d,h,outside?'#7eafbc':checkout?'#54515b':'#f0dec0',outside?'#4a829c':checkout?'#36313c':'#cfb48d',outside?'#356782':checkout?'#292630':'#a78b6d');
+      if(id==='uniform'||id==='lastseason'){
+        const rail=id==='uniform'?'#da3e48':'#514a4a';
+        line([x+1,y+d/2,0],[x+1,y+d/2,h+20],rail,2);
+        line([x+w-1,y+d/2,0],[x+w-1,y+d/2,h+20],rail,2);
+        line([x+1,y+d/2,h+20],[x+w-1,y+d/2,h+20],rail,2);
+        ['#faf4e6','#414552','#db424a','#faf4e6','#414552'].forEach((color,j)=>{
+          shirt(...xy(x+w*(j+.5)/5,y+d/2,h+2),color);
+        });
+      }else if(id==='uniform-round'){
+        shirt(...xy(x+w/2,y+d/2,h+4),'#faf4e6');
+      }else if(goods){
+        for(let j=0;j<5;j++){
+          const [px,py]=xy(x+w/2,y+3+j*6,h+2);
+          if(id==='goods1'){
+            cap(px,py,['#414552','#fff4da','#db424a'][j%3]);
+          }else if(id==='goods2'){
+            mascot(px,py,j%2?'#fff4da':'#48404d','#e26573');
+          }else{
+            rect(px-4,py-6,8,8,'#302a31');
+            rect(px-3,py-5,6,6,['#db424a','#75a9bb','#eee0c5'][j%3]);
+            rect(px-1,py-4,3,4,'#fff4e7');
+          }
         }
-      });
-    }
-    function shirt(px, py, color) {
-      sprite(px - 6, py - 2, [
-        '.....##.....', '...##++##...', '..#++##++#..', '.#+++++++#..',
-        '#+++|||+++#.', '#++|||||++#.', '.##|===|##..', '..#|||||#...',
-        '..#|||||#...', '..#|||||#...', '..#|||||#...', '..#######...'
-      ], { '#': ink, '+': color, '|': color, '=': color === paper ? red : paper });
-      rect(px - 3, py + 6, 1, 3, color === paper ? '#d9cebc' : '#75414c');
-      rect(px + 1, py + 6, 1, 3, color === paper ? '#d9cebc' : '#75414c');
-    }
-    function plush(px, py, color, trim) {
-      sprite(px - 5, py - 9, [
-        '....##....', '...#r#....', '..######..', '.#++++++#.',
-        '#++++++++#', '#+#++++#+#', '#r++rr++r#', '.#++++++#.',
-        '.##++++##.', '...####...'
-      ], { '#': ink, '+': color, r: trim });
-    }
-    function cap(px, py, color) {
-      sprite(px - 6, py - 7, [
-        '....####....', '..##++++##..', '.#++++++++#.',
-        '.#+++==+++#.', '#++++++++++#', '#+++++######', '.#####......'
-      ], { '#': ink, '+': color, '=': color === paper ? ink : paper });
-    }
-    function parcel(px, py, color) {
-      rect(px - 4, py - 6, 8, 8, ink);
-      rect(px - 3, py - 5, 6, 6, color);
-      rect(px - 2, py - 4, 4, 1, paper);
-      rect(px - 2, py - 2, 3, 2, paper);
-    }
-    function register(px, py) {
-      rect(px - 5, py + 2, 12, 3, ink);
-      rect(px - 4, py + 2, 10, 2, red);
-      rect(px, py - 4, 2, 7, ink);
-      rect(px - 5, py - 10, 12, 8, ink);
-      rect(px - 4, py - 9, 10, 5, '#9ed3c4');
-      rect(px - 3, py - 8, 7, 1, '#c7efe2');
-    }
-    for (const id of fixtureOrder) {
-      const [x, y, w, d, h] = geometry[id];
-      const outside = id === 'marking-service';
-      const checkout = id === 'checkout' || id === 'selfcheckout';
-      block(x, y, w, d, h, outside ? '#8dbdca' : checkout ? '#494854' : '#f2d7ac',
-        outside ? '#4a829c' : checkout ? '#36313c' : '#d5b48d',
-        outside ? '#356782' : checkout ? '#292630' : '#ad8d68');
-      if (id === 'uniform' || id === 'lastseason') {
-        const rail = id === 'uniform' ? red : ink;
-        const mid = y + d / 2;
-        line([x + 1, mid, h], [x + 1, mid, h + 28], ink);
-        line([x + w - 1, mid, h], [x + w - 1, mid, h + 28], ink);
-        line([x + 1, mid, h + 28], [x + w - 1, mid, h + 28], rail, 2);
-        [paper, '#44424e', red, paper, '#44424e'].forEach((color, i) => {
-          shirt(...xy(x + w * (i + 0.5) / 5, mid, h + 24), color);
+      }else if(checkout){
+        const count=id==='selfcheckout'?3:1;
+        for(let j=0;j<count;j++){
+          const [px,py]=xy(x+w*(j+.5)/count,y+d/2,h+2);
+          rect(px-6,py-12,12,9,'#272932');
+          rect(px-5,py-11,10,6,'#9adbd0');
+          rect(px-1,py-3,2,4,'#272932');
+          rect(px-7,py+1,14,3,'#ed4954');
+        }
+      }else if(id==='collab'){
+        ['#abd66c','#f093aa','#a1cce9','#f2cb77'].forEach((color,j)=>{
+          const [px,py]=xy(x+w*((j%2)+.5)/2,y+d*(j<2?.28:.73),h+3);
+          mascot(px,py,color,'#cf535c');
+          if(j===0||j===3)cap(px,py-7,j===0?'#414552':'#fff4da');
         });
-      } else if (id === 'uniform-round') {
-        shirt(...xy(x + w / 2, y + d / 2, h + 21), paper);
-      } else if (id === 'marking-sheet') {
-        ctx.font = 'bold 7px monospace';
-        ctx.textAlign = 'center';
-        ['1', '16', '64', '27'].forEach((number, i) => {
-          const [px, py] = xy(x + w * (i + 0.5) / 4, y + d / 2, h);
-          rect(px - 7, py - 15, 14, 15, ink);
-          rect(px - 6, py - 14, 12, 13, paper);
-          rect(px - 6, py - 14, 12, 2, red);
-          ctx.fillStyle = red;
-          ctx.fillText(number, px, py - 3);
+      }else if(outside){
+        const [px,py]=xy(x+6,y+d/2,h+7);
+        rect(px-6,py-5,12,10,'#353641');
+        rect(px-5,py-4,10,4,'#e8d4ac');
+        rect(px-3,py+3,6,1,'#d45165');
+        shirt(...xy(x+19,y+d/2,h+2),'#faf4e6');
+      }else{
+        [1,16,64,27].forEach((number,j)=>{
+          const [px,py]=xy(x+w*(j+.5)/4,y+d/2,h+1);
+          rect(px-7,py-9,14,11,'#322a30');
+          rect(px-6,py-8,12,9,'#fff5e3');
+          rect(px-6,py-8,12,1,'#de454b');
+          ctx.font='bold 7px sans-serif';
+          ctx.textAlign='center';
+          ctx.fillStyle='#a22435';
+          ctx.fillText(number,px,py-1);
         });
-      } else if (id === 'goods1') {
-        ['#494854', paper, red].forEach((color, i) => cap(...xy(x + w / 2, y + 7 + i * 9, h), color));
-      } else if (id === 'goods2') {
-        ['#373440', paper, '#373440'].forEach((color, i) => plush(...xy(x + w / 2, y + 7 + i * 9, h), color, red));
-      } else if (id === 'goods3') {
-        [red, '#78a8b5', '#c8baa8', red].forEach((color, i) => parcel(...xy(x + w / 2, y + 5 + i * 8, h), color));
-      } else if (checkout) {
-        const positions = id === 'selfcheckout' ? [0.2, 0.5, 0.8] : [0.5];
-        positions.forEach(fraction => register(...xy(x + w * fraction, y + d / 2, h)));
-      } else if (id === 'collab') {
-        plush(...xy(x + w * 0.28, y + d * 0.72, h), '#a8cc62', '#6b9d42');
-        plush(...xy(x + w * 0.65, y + d * 0.74, h), '#f1aaba', red);
-        cap(...xy(x + w * 0.32, y + d * 0.28, h), '#8eb9d1');
-        cap(...xy(x + w * 0.72, y + d * 0.28, h), '#dfb15a');
-      } else if (outside) {
-        register(...xy(x + w * 0.25, y + d / 2, h));
-        parcel(...xy(x + w * 0.75, y + d / 2, h), paper);
       }
     }
     const entrance=xy(50,95,0);ctx.fillStyle='#db5b68';ctx.fillRect(entrance[0]-13,entrance[1]-3,26,7);ctx.fillStyle='#f2b8b4';for(let x=entrance[0]-11;x<entrance[0]+12;x+=4)ctx.fillRect(x,entrance[1]-2,2,5);
     el('image',{href:canvas.toDataURL(),x:-30,y:30,width:850,height:500,class:'pixel-scene-image','aria-hidden':'true'});
     const path=el('polyline',{id:'path',points:'',class:'pixel-route','aria-hidden':'true'});
     // Transparent, keyboard-accessible hit areas retain all original zone actions.
-    for (const id of fixtureOrder) {
-      const [x, y, w, d, h] = geometry[id];
-      const group = el('g', {class:'fixture pixel-fixture','data-zone':id,role:'button',tabindex:0,'aria-label':zones[id].title,'aria-pressed':'false'});
-      const points = [[x,y,h],[x+w,y,h],[x+w,y+d,h],[x,y+d,h]].map(point => project(...point).join(',')).join(' ');
-      el('polygon', {points,class:'top-face'}, group);
-      const text = id.startsWith('goods') ? '굿즈 ' + id.slice(-1) :
-        id === 'uniform-round' ? '유니폼' : id === 'marking-service' ? '외부 마킹' : zones[id].title;
-      const lift = id === 'uniform' || id === 'lastseason' ? 40 : 31;
-      const [px, py] = project(x + w / 2, y + d / 2, h + lift);
-      const width = [...text].reduce((sum, char) => sum + (/[가-힣]/.test(char) ? 12 : 7), 12);
-      el('rect', {x:px-width/2,y:py-12,width,height:17,rx:4,class:'pixel-zone-plaque','aria-hidden':'true'}, group);
-      const label = el('text', {x:px,y:py,'text-anchor':'middle',class:'pixel-zone-label','aria-hidden':'true'}, group);
-      label.textContent = text;
-      group.addEventListener('keydown', event => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          group.dispatchEvent(new MouseEvent('click', {bubbles:true}));
+    for(const id of fixtureOrder){
+      const [x,y,w,d,h]=geometry[id];
+      const group=el('g',{class:'fixture pixel-fixture','data-zone':id,role:'button',tabindex:0,'aria-label':zones[id].title,'aria-pressed':'false'});
+      el('polygon',{points:[[x,y,h],[x+w,y,h],[x+w,y+d,h],[x,y+d,h]].map(p=>project(...p).join(',')).join(' '),class:'top-face'},group);
+      const [labelX,labelY]=project(x+w/2,y+d/2,h+(id==='uniform'||id==='lastseason'?37:26));
+      const badge=el('rect',{class:'pixel-zone-badge',rx:5},group);
+      const label=el('text',{x:labelX,y:labelY,'text-anchor':'middle',class:'pixel-zone-label','aria-hidden':'true'},group);
+      label.textContent=id.startsWith('goods')?'굿즈 '+id.slice(-1):id==='uniform-round'?'유니폼':id==='marking-service'?'외부 마킹':zones[id].title;
+      const badgeWidth=[...label.textContent].length*12+10;
+      for(const [name,value] of Object.entries({x:labelX-badgeWidth/2,y:labelY-12,width:badgeWidth,height:17})){
+        badge.setAttribute(name,value);
+      }
+      group.addEventListener('keydown',e=>{
+        if(e.key==='Enter'||e.key===' '){
+          e.preventDefault();
+          group.dispatchEvent(new MouseEvent('click',{bubbles:true}));
         }
       });
     }
