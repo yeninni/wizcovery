@@ -1,0 +1,129 @@
+.congestion-strip {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  align-items: center;
+  margin-bottom: 20px;
+  padding: 16px 0;
+  border-top: 2px solid #252a31;
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+  color: #252a31;
+  line-height: 1.4;
+}
+
+.congestion-identity,
+.congestion-mascot,
+.congestion-value {
+  display: flex;
+  align-items: center;
+}
+
+.congestion-identity {
+  gap: 12px;
+  padding-right: 16px;
+}
+
+.congestion-mascot {
+  flex: none;
+  gap: 2px;
+}
+
+.congestion-mascot canvas {
+  width: 30px;
+  height: 30px;
+  image-rendering: pixelated;
+}
+
+.congestion-metric {
+  min-width: 0;
+  padding: 0 20px;
+  border-left: 1px solid var(--line);
+}
+
+.congestion-value {
+  flex-wrap: wrap;
+  gap: 2px 9px;
+}
+
+.congestion-strip small {
+  display: block;
+  margin-bottom: 3px;
+  color: #59636f;
+  font-size: 11px;
+}
+
+.congestion-strip strong {
+  font-size: 15px;
+}
+
+#congestion-source {
+  margin: 3px 0 0;
+}
+
+#congestion-count,
+#congestion-score {
+  color: #59636f;
+  font-size: 12px;
+}
+
+.congestion-metric #congestion-level {
+  --badge-background: #eef0f3;
+  --badge-text: #454e59;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border: 1px solid var(--status-color);
+  border-radius: 4px;
+  background: var(--badge-background);
+  color: var(--badge-text);
+  font-size: 13px;
+}
+
+#congestion-level:is([data-level="VERY_LOW"], [data-level="LOW"]) {
+  --badge-background: #ddf3d6;
+  --badge-text: #275919;
+}
+
+#congestion-level[data-level="MODERATE"] {
+  --badge-background: #ffe5a0;
+  --badge-text: #654300;
+}
+
+#congestion-level[data-level="HIGH"] {
+  --badge-background: #ffd4b6;
+  --badge-text: #842f08;
+}
+
+#congestion-level[data-level="VERY_HIGH"] {
+  --badge-background: #ffc9d1;
+  --badge-text: #90142b;
+}
+
+@media (max-width: 600px) {
+  .congestion-strip {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 0;
+    padding: 12px 0;
+    margin-bottom: 16px;
+  }
+
+  .congestion-identity {
+    grid-column: 1 / -1;
+    padding: 0 0 10px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .congestion-mascot canvas {
+    width: 25px;
+    height: 25px;
+  }
+
+  .congestion-metric {
+    padding: 0 10px;
+  }
+
+  .congestion-identity + .congestion-metric {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
