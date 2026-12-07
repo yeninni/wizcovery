@@ -76,3 +76,15 @@ body[data-page=goods] .page-head h2{font-size:27px;line-height:1.4}body[data-pag
 .player-roster-note{font-size:9px;line-height:1.8;color:#68717f;margin:0;text-align:left}.player-roster-note a{text-decoration:underline;text-underline-offset:2px}
 
 .marking-selection{border:1px solid #e1e6ed;border-radius:4px;background:#fafbfc;padding:12px;margin:14px 0;font-size:11px;line-height:1.8;color:#59636f}.marking-selection strong{font-size:12px;color:#252b33}.marking-selection p{font-size:10px;line-height:1.8;margin:6px 0 0}.result .marking-number{font-size:11px;color:#59636f}
+
+.pickup-qr {
+  margin-top: 12px;
+}
+
+.pickup-qr img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto 6px;
+  image-rendering: pixelated;
+}

@@ -20,5 +20,24 @@ function display(next){state=next;$('#choose').classList.toggle('hidden',next!==
 function details(target){target.replaceChildren();[['상품',order.name],['사이즈와 수량',order.size+' '+order.qty+'개'],['수령 날짜',order.date],['수령 시간',order.slot],['수령 장소','픽업 창구'],['상품 금액',order.total.toLocaleString('ko-KR')+'원']].forEach(([k,v])=>{const row=document.createElement('div');row.className='summary';for(const t of [k,v]){const span=document.createElement('span');span.textContent=t;row.append(span)}target.append(row)})}
 $('#product').onchange=()=>{product=eligible.find(p=>p.id===Number($('#product').value));sizes()};$('#size').onchange=quantities;$('#quantity').onchange=summary;$('#agree').onchange=summary;
 $('#review').onclick=()=>{if($('#review').disabled)return;order={name:product.name,size:$('#size').value,qty:Number($('#quantity').value),slot:selectedSlot,total:product.price*Number($('#quantity').value),date:WizSim.data.meta.simulation_time.slice(0,10),gameStart:WizSim.data.schedule.fictional_game_start};details($('#review-details'));display('review')};$('#back').onclick=()=>display('choose');
-$('#confirm').onclick=()=>{if(state!=='review')return;if(!slotValid()||product.sizes[order.size]<order.qty){display('choose');quantities();renderSlots();const notice=document.createElement('p');notice.className='notice';notice.setAttribute('role','alert');notice.textContent='재고 또는 수령 가능 시간이 변경되었습니다. 시간과 수량을 다시 선택해 주세요.';$('#choose').prepend(notice);return;}details($('#ticket-details'));$('#order-code').textContent='WIZ-'+String(Math.floor(Math.random()*900000)+100000);$('#ready').classList.remove('hidden');$('#cancel').classList.remove('hidden');$('#restart').classList.add('hidden');$('#status').textContent='● 상품 준비 중';$('#ticket-title').textContent='상품 준비 중';$('#ticket-note').textContent='선택한 상품과 수령 시간을 확인해 주세요.';$('#reminder').classList.remove('hidden');$('#reminder').textContent=order.gameStart?'경기 1시간 전 알림 미리보기':'수령 시간 알림 미리보기';display('preparing')};
-$('#ready').onclick=()=>{if(state!=='preparing')return;$('#status').textContent='● 픽업 준비 완료';$('#ticket-title').textContent='픽업 준비 완료';$('#ticket-note').textContent='선택한 수령 시간과 상품을 확인해 주세요.';$('#ready').classList.add('hidden');display('ready');WizUX.notification('ready',order)};$('#cancel').onclick=()=>{if(!['preparing','ready'].includes(state))return;$('#status').textContent='픽업 취소됨';$('#ticket-title').textContent='픽업 취소 완료';$('#ticket-note').textContent='다른 상품과 수령 시간을 선택할 수 있습니다.';$('#ready').classList.add('hidden');$('#cancel').classList.add('hidden');$('#restart').classList.remove('hidden');$('#reminder').classList.add('hidden');display('cancelled')};$('#reminder').onclick=()=>{if(order&&['preparing','ready'].includes(state))WizUX.notification('reminder',order)};$('#restart').onclick=()=>{order=null;$('#agree').checked=false;summary();display('choose')};sizes(params.get('size'));document.addEventListener('wiz:tick',()=>{if(state==='choose'){quantities();renderSlots()}});
+function showPickupCode(code) {
+ const image = $('#pickup-qr-image');
+ let imageSource = image.dataset.demoSrc;
+ let pickupCode = 'WIZ-000000';
+ if (typeof qrcode === 'function') {
+  const qr = qrcode(1, 'M');
+  qr.addData(code, 'Alphanumeric');
+  qr.make();
+  imageSource = qr.createDataURL(6);
+  pickupCode = code;
+ }
+ $('#order-code').textContent = pickupCode;
+ image.src = imageSource;
+ $('#pickup-qr').hidden = false;
+}
+function hidePickupQr() {
+ $('#pickup-qr').hidden = true;
+ $('#pickup-qr-image').removeAttribute('src');
+}
+$('#confirm').onclick=()=>{if(state!=='review')return;if(!slotValid()||product.sizes[order.size]<order.qty){display('choose');quantities();renderSlots();const notice=document.createElement('p');notice.className='notice';notice.setAttribute('role','alert');notice.textContent='재고 또는 수령 가능 시간이 변경되었습니다. 시간과 수량을 다시 선택해 주세요.';$('#choose').prepend(notice);return;}details($('#ticket-details'));showPickupCode('WIZ-'+String(Math.floor(Math.random()*900000)+100000));$('#ready').classList.remove('hidden');$('#cancel').classList.remove('hidden');$('#restart').classList.add('hidden');$('#status').textContent='● 상품 준비 중';$('#ticket-title').textContent='상품 준비 중';$('#ticket-note').textContent='선택한 상품과 수령 시간을 확인해 주세요.';$('#reminder').classList.remove('hidden');$('#reminder').textContent=order.gameStart?'경기 1시간 전 알림 미리보기':'수령 시간 알림 미리보기';display('preparing')};
+$('#ready').onclick=()=>{if(state!=='preparing')return;$('#status').textContent='● 픽업 준비 완료';$('#ticket-title').textContent='픽업 준비 완료';$('#ticket-note').textContent='선택한 수령 시간과 상품을 확인해 주세요.';$('#ready').classList.add('hidden');display('ready');WizUX.notification('ready',order)};$('#cancel').onclick=()=>{if(!['preparing','ready'].includes(state))return;$('#status').textContent='픽업 취소됨';$('#ticket-title').textContent='픽업 취소 완료';$('#ticket-note').textContent='다른 상품과 수령 시간을 선택할 수 있습니다.';$('#ready').classList.add('hidden');$('#cancel').classList.add('hidden');$('#restart').classList.remove('hidden');$('#reminder').classList.add('hidden');hidePickupQr();display('cancelled')};$('#reminder').onclick=()=>{if(order&&['preparing','ready'].includes(state))WizUX.notification('reminder',order)};$('#restart').onclick=()=>{order=null;$('#agree').checked=false;summary();display('choose')};sizes(params.get('size'));document.addEventListener('wiz:tick',()=>{if(state==='choose'){quantities();renderSlots()}});
